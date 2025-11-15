@@ -1,0 +1,45 @@
+---
+- name: Install and configure enterprise and monitoring tools
+  hosts: all
+  become: yes
+  vars_files:
+    - config.yaml
+
+  tasks:
+    - name: Update packages on Ubuntu
+      apt:
+        update_cache: yes
+      when: ansible_distribution == "Ubuntu"
+
+    - name: Update packages on CentOS
+      command: yum update -y
+      when: ansible_distribution == "CentOS"
+
+    - name: Install enterprise service on Ubuntu
+      apt:
+        name: "{{ enterprise_service }}"
+        state: present
+      when: ansible_distribution == "Ubuntu"
+
+    - name: Install enterprise service on CentOS
+      yum:
+        name: "{{ enterprise_service }}"
+        state: present
+      when: ansible_distribution == "CentOS"
+
+    - name: Install monitoring tool on Ubuntu
+      apt:
+        name: "{{ monitoring_tool }}"
+        state: present
+      when: ansible_distribution == "Ubuntu"
+
+    - name: Install monitoring tool on CentOS
+      shell: bash <(curl -SsL https://my-netdata.io/kickstart.sh)
+      args:
+        executable: /bin/bash
+      when: ansible_distribution == "CentOS"
+
+    - name: Change MOTD
+      copy:
+        content: "{{ motd_message }}"
+        dest: /etc/motd

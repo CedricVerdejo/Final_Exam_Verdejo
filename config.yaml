@@ -1,0 +1,3 @@
+enterprise_service: nginx
+monitoring_tool: netdata
+motd_message: "Ansible Managed by Cedric Verdejo"
